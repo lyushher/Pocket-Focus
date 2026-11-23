@@ -106,7 +106,6 @@ def tick():
         scheduled_tick = None
         stars += 1
         screen.itemconfigure(star_count, text=f"x {stars}")
-        draw_cat(awake=True)
         screen.itemconfigure(status, text=f"Time Over! * {stars}")
         button.configure(text="Start Again")
 
@@ -126,7 +125,8 @@ def toggle_timer():
         deadline = None
         scheduled_tick = None
         update_display()
-        screen.itemconfigure(status, text=f"Stopped - * {stars}")
+        screen.itemconfigure(status, text=f"Paused - * {stars}")
+        draw_cat(awake=True)
         button.configure(text="Continue")
         return
 
@@ -136,9 +136,9 @@ def toggle_timer():
     deadline = monotonic() + remaining
     draw_cat(awake=False)
     screen.itemconfigure(status, text=f"Focus Time - * {stars}")
-    button.configure(text="Stop")
+    button.configure(text="Pause")
     tick()
-    
+
 
 controls = tk.Frame(window, bg="#c9b7e8")
 controls.pack(pady=(14, 0))
@@ -209,7 +209,7 @@ button.bind("<Button-1>", lambda event: start_or_resume())
 button.bind("<Return>", lambda event: start_or_resume())
 button.bind("<space>", lambda event: start_or_resume())
 
-draw_cat(awake=False)
+draw_cat(awake=True)
 update_display()
 screen.itemconfigure(status, text="Ready")
 window.mainloop()
