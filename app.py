@@ -2,9 +2,13 @@ import tkinter as tk
 from time import monotonic
 from math import ceil
 from pathlib import Path
+from tkinter import simpledialog
 
 
 FOCUS_SECONDS = 25 * 60
+session_second = FOCUS_SECONDS
+remaining = session_second
+
 
 window = tk.Tk()
 window.title("Pocket Focus")
@@ -135,7 +139,44 @@ def togglw_timer():
 button = tk.Button(window, text="Start", width=16, command=togglw_timer)
 button.pack(pady=(16, 0))
 
+def change_duration():
+    global session_second, remaining
 
+    if deadline is not None:
+        screen.itemconfigure(status, text="Press Stop first")
+        return
+
+    try:
+        minutes = int(minutes_input.get())
+    except ValueError:
+        screen.itemconfigure(status, text="Enter a whole number")
+        return
+
+    if not 1 <= minutes <= 180:
+        screen.itemconfigure(status, text="Enter 1–180 minutes")
+        return
+
+    session_second = minutes * 60
+    remaining = session_second
+    update_display()
+    draw_cat(awake=False)
+    screen.itemconfigure(status, text="Ready")
+    button.configure(text="Start")
+
+
+time_controls = tk.Frame(window, bg="#c9b7e8")
+time_controls.pack(pady=(8, 0))
+
+tk.Label(time_controls, text="Minutes", bg="#c9b7e8").pack(side="left")
+
+minutes_input = tk.Entry(time_controls, width=5, justify="center")
+minutes_input.insert(0, str(session_second // 60))
+minutes_input.pack(side="left", padx=6)
+
+tk.Button(time_controls, text="Set Time", command=change_duration).pack(side="left")
+
+
+screen.tag_bind(timer, "<Button-1>", change_duration)
 draw_cat(awake=False)
 update_display()
 screen.itemconfigure(status, text="Ready - * 0")
