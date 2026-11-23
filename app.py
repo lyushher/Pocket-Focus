@@ -22,8 +22,9 @@ screen.pack()
 
 screen.create_text(140, 20, text="P O C K E T  F O C U S", fill="#384733", font=("Courier", 12, "bold"))
 
-timer = screen.create_text(159, 49, anchor="e", fill="#384733", font=("Courier", 25, "bold"))
-seconds_display = screen.create_text(159, 49, anchor="w", fill="#536746", font=("Courier", 25, "bold"))
+timer = screen.create_text(157, 62, anchor="e", fill="#384733", font=("Courier", 28, "bold"))
+
+seconds_display = screen.create_text(157, 62, anchor="w", fill="#536746", font=("Courier", 28, "bold"),)
 
 status = screen.create_text(140, 168, fill="#384733", font=("Courier", 12, "bold"))
 
@@ -51,9 +52,9 @@ folder = Path(__file__).resolve().parent
 star_image = tk.PhotoImage(master=window, file=str(folder/ "star.png"))
 star_image = star_image.subsample(32, 32)
                            
-screen.create_image(121, 190, image=star_image)
-star_count = screen.create_text(135, 190, text="x 0", anchor="w", fill="#384733", font=("Courier", 12, "bold"))
+screen.create_image(28, 186, image=star_image)
 
+star_count = screen.create_text(41, 186, text="× 0", anchor="w", fill="#384733", font=("Courier", 11, "bold"))
 
 def load_frames(filename, count):
     return [tk.PhotoImage(
