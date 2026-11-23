@@ -125,7 +125,7 @@ def toggle_timer():
         deadline = None
         scheduled_tick = None
         update_display()
-        screen.itemconfigure(status, text=f"Paused - * {stars}")
+        screen.itemconfigure(status, text="Paused")
         draw_cat(awake=True)
         button.configure(text="Continue")
         return
@@ -135,7 +135,7 @@ def toggle_timer():
 
     deadline = monotonic() + remaining
     draw_cat(awake=False)
-    screen.itemconfigure(status, text=f"Focus Time - * {stars}")
+    screen.itemconfigure(status, text="Focusing")
     button.configure(text="Pause")
     tick()
 
