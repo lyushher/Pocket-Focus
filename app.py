@@ -22,7 +22,8 @@ screen.pack()
 
 screen.create_text(140, 20, text="P O C K E T  F O C U S", fill="#384733", font=("Courier", 12, "bold"))
 
-timer = screen.create_text(140, 48, fill="#384733", font=("Courier", 28, "bold"))
+timer = screen.create_text(159, 49, anchor="e", fill="#384733", font=("Courier", 25, "bold"))
+seconds_display = screen.create_text(159, 49, anchor="w", fill="#536746", font=("Courier", 25, "bold"))
 
 status = screen.create_text(140, 168, fill="#384733", font=("Courier", 12, "bold"))
 
@@ -87,9 +88,12 @@ def draw_cat(awake):
 
 
 def update_display():
-    minutes, seconds = divmod(remaining, 60)
-    screen.itemconfigure(timer, text=f"{minutes:02d}:{seconds:02d}")
+    hours, rest = divmod(remaining, 3600)
+    minutes, seconds = divmod(rest, 60)
 
+    screen.itemconfigure(timer, text=f"{hours:02d}:{minutes:02d}")
+    screen.itemconfigure(seconds_display, text=f":{seconds:02d}")
+    
 
 def tick():
     global remaining, deadline, scheduled_tick, stars
@@ -110,7 +114,7 @@ def tick():
         scheduled_tick = window.after(100, tick)
 
 
-def togglw_timer():
+def toggle_timer():
     global remaining, deadline, scheduled_tick
 
     if deadline is not None:
@@ -134,50 +138,78 @@ def togglw_timer():
     screen.itemconfigure(status, text=f"Focus Time - * {stars}")
     button.configure(text="Stop")
     tick()
+    
+
+controls = tk.Frame(window, bg="#c9b7e8")
+controls.pack(pady=(14, 0))
 
 
-button = tk.Button(window, text="Start", width=16, command=togglw_timer)
-button.pack(pady=(16, 0))
+def duration_field(label, value):
+    field = tk.Frame(controls, bg="#c9b7e8")
+    field.pack(side="left", padx=5)
 
-def change_duration():
+    tk.Label(
+        field, text=label, bg="#c9b7e8", fg="#403450",
+        font=("Courier", 9, "bold"),
+    ).pack(pady=(0, 3))
+
+    edge = tk.Frame(field, bg="#554368", padx=2, pady=2)
+    edge.pack()
+
+    entry = tk.Entry(
+        edge, width=3, justify="center", relief="flat", bd=0,
+        bg="#e9def7", fg="#403450", insertbackground="#403450",
+        font=("Courier", 15, "bold"), highlightthickness=0,
+    )
+    entry.insert(0, f"{value:02d}")
+    entry.pack(ipady=3)
+    return entry
+
+
+def start_or_resume():
     global session_second, remaining
 
-    if deadline is not None:
-        screen.itemconfigure(status, text="Press Stop first")
-        return
+    if button.cget("text") in ("Start", "Start Again"):
+        try:
+            hours = int(hours_input.get())
+            minutes = int(minutes_input.get())
+        except ValueError:
+            screen.itemconfigure(status, text="Enter whole numbers")
+            return
 
-    try:
-        minutes = int(minutes_input.get())
-    except ValueError:
-        screen.itemconfigure(status, text="Enter a whole number")
-        return
+        if not (0 <= hours <= 99 and 0 <= minutes <= 59):
+            screen.itemconfigure(status, text="Hours 0–99 / Minutes 0–59")
+            return
 
-    if not 1 <= minutes <= 180:
-        screen.itemconfigure(status, text="Enter 1–180 minutes")
-        return
+        duration = hours * 3600 + minutes * 60
+        if duration == 0:
+            screen.itemconfigure(status, text="Set at least 1 minute")
+            return
 
-    session_second = minutes * 60
-    remaining = session_second
-    update_display()
-    draw_cat(awake=False)
-    screen.itemconfigure(status, text="Ready")
-    button.configure(text="Start")
+        session_second = duration
+        remaining = duration
 
-
-time_controls = tk.Frame(window, bg="#c9b7e8")
-time_controls.pack(pady=(8, 0))
-
-tk.Label(time_controls, text="Minutes", bg="#c9b7e8").pack(side="left")
-
-minutes_input = tk.Entry(time_controls, width=5, justify="center")
-minutes_input.insert(0, str(session_second // 60))
-minutes_input.pack(side="left", padx=6)
-
-tk.Button(time_controls, text="Set Time", command=change_duration).pack(side="left")
+    toggle_timer()
 
 
-screen.tag_bind(timer, "<Button-1>", change_duration)
+default_hours, default_minutes = divmod(FOCUS_SECONDS // 60, 60)
+hours_input = duration_field("HOURS", default_hours)
+minutes_input = duration_field("MINUTES", default_minutes)
+
+shadow = tk.Frame(controls, bg="#403450")
+shadow.pack(side="left", padx=(9, 0), pady=(14, 0))
+
+button = tk.Label(
+    shadow, text="Start", width=11, bg="#554368", fg="#fff5ff",
+    font=("Courier", 12, "bold"), padx=4, pady=5,
+    cursor="hand2", takefocus=True,
+)
+button.pack(padx=(0, 3), pady=(0, 3))
+button.bind("<Button-1>", lambda event: start_or_resume())
+button.bind("<Return>", lambda event: start_or_resume())
+button.bind("<space>", lambda event: start_or_resume())
+
 draw_cat(awake=False)
 update_display()
-screen.itemconfigure(status, text="Ready - * 0")
+screen.itemconfigure(status, text="Ready")
 window.mainloop()
